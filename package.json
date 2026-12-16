@@ -1,0 +1,10 @@
+{
+  "name": "shortlist",
+  "version": "1.0.0",
+  "description": "Free job search copilot: rank best-fit titles with ATS keywords, tailor resumes with the XYZ formula, find roles from the last 7 days.",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}

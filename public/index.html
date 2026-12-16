@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shortlist: job search copilot</title>
+<meta name="claude:search" content="A free job search copilot. Paste or upload a resume, get the 20 job titles you best fit ranked by match percentage with exact ATS keywords, rewrite the resume for each title with the XYZ formula, then find roles posted in the last 7 days and track them in an exportable spreadsheet. Works with built-in AI or by copying prompts into any free chatbot. Clean blue and white design that follows the viewer's light or dark setting.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f8fd,#0b1324);--ink:light-dark(#0f1b33,#e3eaf6);--card:light-dark(#ffffff,#15213a);--line:light-dark(#d3ddec,#2a3a58);--mute:light-dark(#4a5a75,#9fb0cb);--teal:light-dark(#1f5fd6,#6ea8ff);--tealink:light-dark(#fff,#071226);--claret:light-dark(#d1343f,#ff7b84);--hero:light-dark(#1f5fd6,#13294f);--heroink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em}h2{font-size:clamp(26px,4vw,36px);font-weight:800}h3{font-size:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+section{padding:40px 0;border-top:1px solid var(--line)}
+button,.btn{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--teal);background:var(--teal);color:var(--tealink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--teal)}button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+input,textarea,select{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+.mute{color:var(--mute);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-block;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin:2px 4px 2px 0}.chip.miss{border-color:var(--claret);color:var(--claret)}
+a{color:var(--teal)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:var(--heroink);padding:36px 0 28px}
+.hero a:focus-visible{outline-color:#ffd166}
+.hero h1{font-size:clamp(34px,6vw,52px);font-weight:800;max-width:16ch}
+.hero p{max-width:62ch;font-size:17px;margin:0 0 18px}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:s}
+.rail a{display:block;color:inherit;text-decoration:none;border:2px solid currentColor;border-radius:10px;padding:12px 14px;font-weight:600}
+.rail a span{display:block;font-weight:400;font-size:14px;opacity:.9}
+.ai{margin-top:16px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#f2b705;flex:none}.dot.on{background:#7be38a}
+</style>
+<header class="hero"><div class="wrap">
+<h1>Find the jobs you already fit</h1>
+<p>Upload your resume. Shortlist ranks the 20 titles you're most qualified for, rewrites your resume for each one using the exact ATS keywords, then finds roles posted in the last 7 days and tracks them in a sheet you can export.</p>
+<nav class="rail">
+<a href="#rank">1 · Rank titles<span>Match % and ATS keywords</span></a>
+<a href="#tailor">2 · Tailor resume<span>XYZ bullets, filler cut</span></a>
+<a href="#find">3 · Find roles<span>Last 7 days, tracked</span></a>
+</nav>
+<div class="ai"><span class="dot" id="aiDot"></span><span id="aiText">Checking for AI…</span></div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+#resume{min-height:320px;font-size:15px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;margin-bottom:10px}
+.prefs{display:grid;gap:12px;align-content:start}
+.titles{display:grid;gap:8px;margin-top:22px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.t .n{font-weight:800;font-size:22px;color:var(--mute)}
+.t h3{margin:0 0 4px}.bar{height:8px;border-radius:4px;background:var(--line);margin:6px 0}.bar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.t .pct{font-weight:800;font-size:22px;color:var(--teal);text-align:right}
+.t .k{grid-column:2/4}.t .acts{grid-column:2/4;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.t.top .pct{color:var(--claret)}
+.msg{font-size:14px;color:var(--claret);min-height:1.4em;margin-top:6px}
+</style>
+<section id="rank"><div class="wrap">
+<h2>1. Rank the titles you fit</h2>
+<div class="two">
+<div>
+<div class="drop"><label for="file">Upload a resume (PDF, Word .docx or text)</label><input type="file" id="file" accept=".pdf,.docx,.txt,.md"></div>
+<label for="resume">Or paste it</label>
+<textarea id="resume" placeholder="Paste your full resume here…"></textarea>
+<div class="row" style="margin-top:8px"><button class="ghost" id="sample" type="button">Load a sample resume</button><span class="mute" id="fileNote">Your resume stays in this browser except when sent to the AI.</span></div>
+</div>
+<div class="prefs">
+<div><label for="loc">Where you want to work</label><input id="loc" placeholder="e.g. San Jose, CA or Remote US"></div>
+<div><label for="remote">Work style</label><select id="remote"><option value="any">Any</option><option value="remote">Remote only</option><option value="hybrid">Hybrid or on-site OK</option><option value="onsite">On-site</option></select></div>
+<div><label for="level">Target level (optional)</label><input id="level" placeholder="e.g. Senior, Staff, Director"></div>
+<div><label for="companies">Companies you want (optional)</label><input id="companies" placeholder="Comma-separated, e.g. NVIDIA, Google, Stripe"></div>
+<button id="go1" type="button">Rank my top 20 titles</button>
+<div class="msg" id="m1"></div>
+</div>
+</div>
+<div class="titles" id="titles"></div>
+</div></section>
+
+<style>
+.tout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:18px}
+@media(max-width:820px){.tout{grid-template-columns:minmax(0,1fr)}}
+#tText{min-height:520px;font-size:15px;line-height:1.5}
+.side{display:grid;gap:16px;align-content:start}.side ul{margin:0;padding-left:18px;font-size:14px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--mute)}
+</style>
+<section id="tailor"><div class="wrap">
+<h2>2. Tailor your resume to each title</h2>
+<p class="mute" style="max-width:70ch">Every bullet is rewritten as "Accomplished X, as measured by Y, by doing Z." Nothing is invented: where a number is missing you'll see <b>[add metric]</b> to fill in yourself. Lines a hiring manager would skip are cut and listed.</p>
+<div class="row"><div style="flex:1 1 280px"><label for="tsel">Title</label><select id="tsel"><option value="">Rank titles first</option></select></div><button id="go2" type="button" style="align-self:end">Tailor resume</button></div>
+<div class="msg" id="m2"></div>
+<div id="tWrap"><div class="empty">Your tailored resume shows up here. You can edit it before you copy or download it.</div></div>
+</div></section>
+
+<style>
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:14px 0 24px}
+.lk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.lk b{display:block;margin-bottom:6px}.lk a{display:inline-block;margin:2px 12px 2px 0;font-size:14px;font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}th{font-size:13px;color:var(--mute)}
+td select{padding:6px;min-height:36px;font-size:14px}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:14px 0}
+.m{font-weight:800;color:var(--teal)}
+</style>
+<section id="find"><div class="wrap">
+<h2>3. Find roles posted in the last 7 days</h2>
+<p class="mute" style="max-width:70ch">The AI search only sends your chosen titles, companies and location, never your resume. Match % is scored here, against your resume.</p>
+<div class="row"><button id="go3" type="button">Search the last 7 days</button><span class="mute" id="selNote"></span></div>
+<div class="msg" id="m3"></div>
+<h3 style="margin-top:18px">Open these searches yourself</h3>
+<div class="links" id="links"><div class="empty">Rank titles to get ready-made LinkedIn, Indeed and careers-page searches filtered to the past week.</div></div>
+<h3>Your roles</h3>
+<form class="add" id="addF"><input id="aT" placeholder="Job title" required><input id="aC" placeholder="Company" required><input id="aU" placeholder="https://link to the posting"><button type="submit" class="ghost">Add a role</button></form>
+<div class="scroll"><table class="stack" id="jobs"><thead><tr><th>Role</th><th>Company</th><th>Posted</th><th>Match</th><th>Status</th><th>Resume</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:14px"><button id="xlsx" type="button">Download Excel</button><button id="csv" class="ghost" type="button">Download CSV</button><button id="tsv" class="ghost" type="button">Copy for Google Sheets</button><span class="mute" id="m4"></span></div>
+</div></section>
+
+<style>
+dialog{max-width:760px;width:calc(100% - 24px);border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:22px}
+dialog::backdrop{background:rgb(0 0 0/.5)}dialog textarea{min-height:150px;font-size:14px}
+footer{padding:28px 0 40px;font-size:14px;color:var(--mute)}
+</style>
+<dialog id="dlg">
+<h3 id="dTitle">Run this step in any free chatbot</h3>
+<p class="mute">Copy the prompt, paste it into <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>, <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a> or <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> (all have free plans), then paste the reply back here. <span id="dWeb"></span></p>
+<label for="dPrompt">Prompt</label><textarea id="dPrompt" readonly></textarea>
+<div class="row" style="margin:8px 0 14px"><button id="dCopy" type="button">Copy prompt</button></div>
+<label for="dAns">Paste the reply</label><textarea id="dAns" placeholder="Paste the whole reply, including the JSON…"></textarea>
+<div class="msg" id="dMsg"></div>
+<div class="row"><button id="dOk" type="button">Import reply</button><button id="dNo" class="ghost" type="button">Cancel</button></div>
+</dialog>
+
+<footer><div class="wrap">Shortlist runs entirely in your browser and saves your work on this device only. AI output can be wrong: check every line of a tailored resume before you send it.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='shortlist.v1';
+let S={resume:'',prefs:{loc:'',remote:'any',level:'',companies:''},titles:[],sel:[],tailored:{},jobs:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let AI=null,WEB=false,DL=null;
+
+const SAMPLE=`ALEX MORGAN
+Austin, TX · alex.morgan@example.com · linkedin.com/in/example
+
+SUMMARY
+Operations and analytics lead with 8 years in e-commerce and logistics. Builds dashboards, runs cross-team projects and automates reporting.
+
+EXPERIENCE
+Senior Operations Analyst, Parcelway Logistics — 2021–present
+- Built a Looker dashboard tracking on-time delivery across 40 hubs; leadership uses it weekly
+- Led migration of reporting from spreadsheets to BigQuery, cutting report prep from 2 days to 2 hours
+- Ran a 5-team project to redesign returns intake; returns processing time fell 30%
+- Attended weekly operations meetings
+
+Operations Analyst, ShopNest — 2017–2021
+- Forecasted holiday staffing using Python and SQL, within 5% of actuals
+- Wrote SOPs for the customer support team
+- Responsible for various ad-hoc analyses
+
+EDUCATION
+BS Industrial Engineering, Texas A&M University
+
+SKILLS
+SQL, Python, Looker, BigQuery, Excel, Jira, stakeholder management`;
+
+/* ---------- prompts ---------- */
+const P={
+rank:(r,p)=>`You are a senior technical recruiter. Read the resume below and list the 20 job titles this person is most qualified for, ranked by honest match percentage (0-100). Do not inflate: a role they could do but would be a stretch for should be under 70.
+Preferences: location "${p.loc||'any'}", work style "${p.remote}", target level "${p.level||'any'}", companies they like "${p.companies||'none given'}".
+For each title give:
+- title: the exact title as companies post it
+- match: integer 0-100
+- why: one sentence on why they fit
+- keywords: 10-15 exact ATS keywords and phrases that appear in job postings for this title
+- gaps: up to 3 of those keywords the resume lacks
+- companies: 5 companies that hire this title and suit this background and location (include liked companies where they fit)
+Return ONLY JSON, no other text: {"titles":[{"title":"","match":0,"why":"","keywords":[],"gaps":[],"companies":[]}]}
+
+RESUME:
+${r}`,
+tailor:(r,t)=>`You are a senior recruiter rewriting a resume for the target title "${t.title}".
+ATS keywords to work in where they are true: ${t.keywords.join(', ')}.
+Rules:
+1. Rewrite every experience bullet with the Google XYZ formula: "Accomplished [X] as measured by [Y], by doing [Z]". Start with a strong verb.
+2. Never invent facts, employers, dates, tools or numbers. Where a bullet has no measurable result, write [add metric] in its place so the person can fill it in.
+3. Cut any line a hiring manager would skip (duties without results, filler, outdated or irrelevant items) and list what you cut.
+4. Rewrite the summary as 2-3 lines aimed at this title. Keep contact details, education and dates exactly as given.
+5. Use plain text with UPPERCASE section headings and "- " bullets so it parses cleanly in any ATS.
+Return ONLY JSON: {"resume":"full resume text","cut":["each line you removed and why, briefly"],"used":["keywords you included"],"missing":["keywords left out because the resume does not support them"]}
+
+ORIGINAL RESUME:
+${r}`,
+find:(titles,cos,p)=>`Today is ${today()}. Search the web for job postings published in the last 7 days (on or after ${(()=>{const d=new Date();d.setDate(d.getDate()-7);return d.toISOString().slice(0,10)})()}).
+Titles: ${titles.join('; ')}.
+Check LinkedIn Jobs, Indeed, and the careers pages (including Greenhouse, Lever, Ashby and Workday boards) of these companies: ${cos.join(', ')}. Also include strong matches at other companies.
+Location: ${p.loc||'any'}; work style: ${p.remote}; level: ${p.level||'any'}.
+Only include postings you actually found, with their real URL. Skip anything older than 7 days or closed. Up to 25 postings.
+Return ONLY JSON: {"jobs":[{"title":"","company":"","location":"","url":"https://...","posted":"YYYY-MM-DD or how long ago","source":"LinkedIn|Indeed|Careers page|Other","matchedTitle":"which of my titles it fits","skills":["6-10 required skills or keywords from the posting"]}]}`
+};
+
+/* ---------- AI plumbing ---------- */
+function setAI(){const on=!!AI;$('#aiDot').className='dot'+(on?' on':'');$('#aiText').textContent=on?(WEB?'AI is on, with web search.':'AI is on. Job search will use a copied prompt.'):'No AI connected here: each step gives you a prompt to run in any free chatbot.'}
+async function serverJSON(prompt,opts={}){
+  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,web:!!opts.webSearch})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===429)throw {code:'rate_limited',message:'Rate limited'};
+  if(!r.ok)throw new Error(j.error==='AI not configured'?'AI is not set up on this server.':'The AI call failed. Try again.');
+  return j.json;
+}
+if(window.claude&&claude.use){claude.use('sample').then(async s=>{AI=s;try{WEB=!!(s&&(await s.limits()).webSearch)}catch(e){}setAI()}).catch(()=>setAI());claude.use('downloads').then(d=>DL=d).catch(()=>{})}
+else{
+  // Standalone (e.g. Cloud Run): AI comes from this app's own /api/ask, downloads are plain browser downloads.
+  DL={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
+  fetch('/api/health').then(r=>r.ok?r.json():null).then(h=>{if(h&&h.ai){WEB=!!h.web;AI={json:serverJSON,limits:async()=>({webSearch:WEB})}}setAI()}).catch(()=>setAI());
+}
+setTimeout(()=>{if(!AI)setAI()},4000);
+
+let pend=null;
+function manual(title,prompt,web){
+  $('#dTitle').textContent=title+': run it in any free chatbot';
+  $('#dWeb').textContent=web?'Use a chatbot with web search turned on for this step.':'';
+  $('#dPrompt').value=prompt;$('#dAns').value='';$('#dMsg').textContent='';
+  $('#dlg').showModal();
+  return new Promise((res,rej)=>pend={res,rej});
+}
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('No JSON found in the reply.');return JSON.parse(t.slice(a,b+1))}
+$('#dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#dPrompt').value);$('#dCopy').textContent='Copied'}catch(e){$('#dPrompt').select();$('#dCopy').textContent='Press Ctrl/Cmd+C'}setTimeout(()=>$('#dCopy').textContent='Copy prompt',2000)};
+$('#dOk').onclick=()=>{try{const v=parseJSON($('#dAns').value);$('#dlg').close();pend&&pend.res(v);pend=null}catch(e){$('#dMsg').textContent="Couldn't read that reply. Paste the whole answer, including the part in { }."}};
+$('#dNo').onclick=()=>{$('#dlg').close();pend&&pend.rej(new Error('cancelled'));pend=null};
+$('#dlg').addEventListener('cancel',()=>{pend&&pend.rej(new Error('cancelled'));pend=null});
+
+async function ask(title,prompt,opts={}){
+  const web=!!opts.webSearch;
+  if(AI&&(!web||WEB)){
+    try{return await AI.json(prompt,opts)}
+    catch(e){if(e&&e.code==='not_granted'){AI=null;setAI()}else if(e&&e.code==='rate_limited'){throw new Error('The AI is busy or you hit your usage limit. Try again in a minute, or use a free chatbot.')}else if(!(e&&e.text)){throw new Error((e&&e.message)||'The AI call failed.')}else{try{return parseJSON(e.text)}catch(_){throw new Error('The AI reply was cut off. Try again.')}}}
+  }
+  return manual(title,prompt,web);
+}
+const busy=(b,on,label)=>{b.disabled=on;if(label)b.textContent=label};
+const arr=v=>Array.isArray(v)?v.map(x=>String(x)).filter(Boolean):[];
+const num=v=>Math.max(0,Math.min(100,Math.round(Number(v)||0)));
+
+/* ---------- step 1 ---------- */
+const P_IDS=['loc','remote','level','companies'];
+function loadForm(){$('#resume').value=S.resume||'';P_IDS.forEach(k=>$('#'+k).value=S.prefs[k]||(k==='remote'?'any':''))}
+function readForm(){S.resume=$('#resume').value.trim();P_IDS.forEach(k=>S.prefs[k]=$('#'+k).value.trim());save()}
+['resume',...P_IDS].forEach(id=>$('#'+id).addEventListener('change',readForm));
+$('#sample').onclick=()=>{$('#resume').value=SAMPLE;readForm();$('#fileNote').textContent='Sample resume loaded (fictional person).'};
+
+const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load a file reader.'));document.head.appendChild(s)});
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const n=$('#fileNote');n.textContent='Reading '+f.name+'…';
+  try{
+    let t='';
+    if(/\.pdf$/i.test(f.name)){
+      await loadScript(CDN+'pdf.js/3.11.174/pdf.min.js');await loadScript(CDN+'pdf.js/3.11.174/pdf.worker.min.js');
+      pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();t+=c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n'}
+    }else if(/\.docx$/i.test(f.name)){
+      await loadScript(CDN+'mammoth/1.6.0/mammoth.browser.min.js');
+      t=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+    }else t=await f.text();
+    t=t.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(t.length<100)throw new Error("Couldn't find text in that file. If it's a scanned PDF, paste the text instead.");
+    $('#resume').value=t;readForm();n.textContent='Loaded '+f.name+'. Check the text below, then rank.';
+  }catch(err){n.textContent=err.message||'Could not read that file. Paste the text instead.'}
+};
+
+function renderTitles(){
+  const el=$('#titles');
+  if(!S.titles.length){el.innerHTML='';return}
+  el.innerHTML='<p class="mute">Tick the titles to search for in step 3. Red keywords are gaps in your resume.</p>'+S.titles.map((t,i)=>`
+  <div class="t${i<3?' top':''}"><div class="n">${i+1}</div>
+  <div><h3>${esc(t.title)}</h3><div class="mute">${esc(t.why)}</div></div>
+  <div class="pct">${t.match}%</div>
+  <div class="k"><div class="bar"><i style="width:${t.match}%"></i></div>${t.keywords.map(k=>`<span class="chip${t.gaps.includes(k)?' miss':''}">${esc(k)}</span>`).join('')}${t.gaps.filter(g=>!t.keywords.includes(g)).map(k=>`<span class="chip miss">${esc(k)}</span>`).join('')}</div>
+  <div class="acts"><label class="row" style="margin:0;font-weight:500"><input type="checkbox" data-sel="${i}" ${S.sel.includes(t.title)?'checked':''} style="width:20px;height:20px"> Search for this</label><button class="ghost" data-tail="${i}" type="button">Tailor resume</button><span class="mute">Hiring: ${esc(t.companies.join(', '))}</span></div>
+  </div>`).join('');
+}
+$('#titles').addEventListener('change',e=>{const i=e.target.dataset.sel;if(i==null)return;const t=S.titles[i].title;S.sel=e.target.checked?[...new Set([...S.sel,t])]:S.sel.filter(x=>x!==t);save();renderLinks()});
+$('#titles').addEventListener('click',e=>{const i=e.target.dataset.tail;if(i==null)return;$('#tsel').value=S.titles[i].title;showTailored();location.hash='tailor';runTailor()});
+
+$('#go1').onclick=async()=>{
+  readForm();const m=$('#m1'),b=$('#go1');
+  if(S.resume.length<200){m.textContent='Add your full resume first (upload, paste, or load the sample).';return}
+  m.textContent='';busy(b,true,'Ranking… this takes up to a minute');
+  try{
+    const r=await ask('Rank titles',P.rank(S.resume,S.prefs),{modelTier:'complex'});
+    const t=(r&&r.titles||[]).map(x=>({title:String(x.title||'').trim(),match:num(x.match),why:String(x.why||''),keywords:arr(x.keywords),gaps:arr(x.gaps),companies:arr(x.companies)})).filter(x=>x.title).sort((a,b)=>b.match-a.match).slice(0,20);
+    if(!t.length)throw new Error('No titles came back. Try again.');
+    S.titles=t;S.sel=t.slice(0,3).map(x=>x.title);save();renderAll();
+    $('#titles').scrollIntoView({block:'start'});
+  }catch(e){if(e.message!=='cancelled')m.textContent=e.message}
+  busy(b,false,'Rank my top 20 titles');
+};
+
+/* ---------- step 2 ---------- */
+function fillSel(){const s=$('#tsel'),v=s.value;s.innerHTML=S.titles.length?S.titles.map(t=>`<option value="${esc(t.title)}">${esc(t.title)} · ${t.match}%${S.tailored[t.title]?' · tailored':''}</option>`).join(''):'<option value="">Rank titles first</option>';if(v&&S.titles.some(t=>t.title===v))s.value=v}
+function showTailored(){
+  const k=$('#tsel').value,d=S.tailored[k],w=$('#tWrap');
+  if(!d){w.innerHTML='<div class="empty">Not tailored for this title yet. Press Tailor resume.</div>';return}
+  w.innerHTML=`<div class="tout"><div><label for="tText">Tailored resume (editable)</label><textarea id="tText"></textarea>
+  <div class="row" style="margin-top:10px"><button id="tCopy" type="button">Copy</button><button id="tDoc" class="ghost" type="button">Download Word</button><button id="tTxt" class="ghost" type="button">Download text</button><span class="mute" id="tMsg"></span></div></div>
+  <div class="side"><div><h3>Keywords used</h3>${d.used.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'<span class="mute">None listed</span>'}</div>
+  <div><h3>Left out (not supported by your resume)</h3>${d.missing.map(x=>`<span class="chip miss">${esc(x)}</span>`).join('')||'<span class="mute">None</span>'}</div>
+  <div><h3>Cut lines</h3><ul>${d.cut.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="mute">Nothing cut</li>'}</ul></div>
+  <p class="mute">Search the text for [add metric] and replace each with a real number.</p></div></div>`;
+  const ta=$('#tText');ta.value=d.resume;ta.oninput=()=>{d.resume=ta.value;save()};
+  $('#tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);$('#tMsg').textContent='Copied.'}catch(e){ta.select();$('#tMsg').textContent='Press Ctrl/Cmd+C to copy.'}};
+  const fn=k.replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
+  $('#tTxt').onclick=()=>dl('Resume-'+fn+'.txt',new Blob([ta.value],{type:'text/plain'}),$('#tMsg'));
+  $('#tDoc').onclick=()=>dl('Resume-'+fn+'.doc',new Blob([`<html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial;font-size:11pt"><pre style="font-family:Calibri,Arial;white-space:pre-wrap">${esc(ta.value)}</pre></body></html>`],{type:'application/msword'}),$('#tMsg'));
+}
+$('#tsel').onchange=showTailored;
+async function runTailor(){
+  const k=$('#tsel').value,t=S.titles.find(x=>x.title===k),m=$('#m2'),b=$('#go2');
+  if(!t){m.textContent='Rank titles in step 1 first.';return}
+  m.textContent='';busy(b,true,'Rewriting…');
+  try{
+    const r=await ask('Tailor resume',P.tailor(S.resume,t),{modelTier:'complex'});
+    if(!r||!r.resume)throw new Error('No resume came back. Try again.');
+    S.tailored[k]={resume:String(r.resume),cut:arr(r.cut),used:arr(r.used),missing:arr(r.missing)};save();fillSel();$('#tsel').value=k;showTailored();renderJobs();
+  }catch(e){if(e.message!=='cancelled')m.textContent=e.message}
+  busy(b,false,'Tailor resume');
+}
+$('#go2').onclick=runTailor;
+
+/* ---------- step 3 ---------- */
+const selTitles=()=>S.titles.filter(t=>S.sel.includes(t.title));
+const companies=()=>[...new Set([...S.prefs.companies.split(',').map(s=>s.trim()).filter(Boolean),...selTitles().flatMap(t=>t.companies)])].slice(0,15);
+function renderLinks(){
+  const ts=selTitles(),el=$('#links'),loc=S.prefs.loc,q=encodeURIComponent;
+  $('#selNote').textContent=ts.length?ts.length+' title'+(ts.length>1?'s':'')+' selected, '+companies().length+' companies':'Tick titles in step 1 first.';
+  if(!ts.length){el.innerHTML='<div class="empty">Tick titles in step 1 to get ready-made LinkedIn, Indeed and careers-page searches filtered to the past week.</div>';return}
+  const remote=S.prefs.remote==='remote';
+  el.innerHTML=ts.map(t=>`<div class="lk"><b>${esc(t.title)}</b>
+   <a href="https://www.linkedin.com/jobs/search/?keywords=${q(t.title)}&location=${q(loc||'')}&f_TPR=r604800${remote?'&f_WT=2':''}" target="_blank" rel="noopener">LinkedIn</a>
+   <a href="https://www.indeed.com/jobs?q=${q(t.title)}&l=${q(remote?'Remote':loc||'')}&fromage=7" target="_blank" rel="noopener">Indeed</a>
+   <a href="https://www.google.com/search?q=${q(t.title+' jobs '+(loc||''))}&ibp=htl;jobs&tbs=qdr:w" target="_blank" rel="noopener">Google Jobs</a>
+   <a href="https://www.google.com/search?q=${q('"'+t.title+'" (site:boards.greenhouse.io OR site:jobs.lever.co OR site:jobs.ashbyhq.com OR site:myworkdayjobs.com)')}&tbs=qdr:w" target="_blank" rel="noopener">Careers boards</a></div>`).join('')
+  +`<div class="lk"><b>Company careers pages</b>${companies().map(c=>`<a href="https://www.google.com/search?q=${q(c+' careers '+ts.map(t=>t.title).slice(0,2).join(' OR '))}" target="_blank" rel="noopener">${esc(c)}</a>`).join('')}</div>`;
+}
+function score(j){
+  const t=S.titles.find(x=>x.title===j.matchedTitle)||S.titles.find(x=>j.title.toLowerCase().includes(x.title.toLowerCase()));
+  const base=t?t.match:50,R=S.resume.toLowerCase(),req=j.skills||[];
+  const ov=req.length?req.filter(k=>R.includes(k.toLowerCase())).length/req.length*100:base;
+  return Math.round(base*.6+ov*.4);
+}
+const STAT=['To apply','Applied','Interviewing','Offer','Closed'];
+function renderJobs(){
+  const tb=$('#jobs tbody');
+  if(!S.jobs.length){tb.innerHTML='<tr><td colspan="7" class="mute">No roles yet. Search the last 7 days, or add one you found.</td></tr>';return}
+  S.jobs.sort((a,b)=>b.match-a.match);
+  tb.innerHTML=S.jobs.map((j,i)=>{const u=safeUrl(j.url),has=!!S.tailored[j.matchedTitle];return`<tr>
+  <td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(j.title)}</a>`:esc(j.title)}<div class="mute">${esc(j.location)}${j.source?' · '+esc(j.source):''}</div></td>
+  <td>${esc(j.company)}</td><td>${esc(j.posted)}</td><td class="m">${j.match}%</td>
+  <td><select data-st="${i}" aria-label="Status">${STAT.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select></td>
+  <td>${has?`<button class="ghost" data-cp="${i}" type="button" style="min-height:36px;padding:0 10px">Copy resume</button>`:`<span class="mute">${j.matchedTitle?'Tailor "'+esc(j.matchedTitle)+'"':'—'}</span>`}</td>
+  <td><button class="ghost" data-rm="${i}" type="button" aria-label="Remove" style="min-height:36px;padding:0 10px">Remove</button></td></tr>`}).join('');
+}
+$('#jobs').addEventListener('change',e=>{const i=e.target.dataset.st;if(i!=null){S.jobs[i].status=e.target.value;save()}});
+$('#jobs').addEventListener('click',async e=>{
+  const r=e.target.dataset.rm,c=e.target.dataset.cp;
+  if(r!=null){S.jobs.splice(r,1);save();renderJobs()}
+  if(c!=null){try{await navigator.clipboard.writeText(S.tailored[S.jobs[c].matchedTitle].resume);e.target.textContent='Copied'}catch(_){e.target.textContent='Copy failed'}}
+});
+function addJobs(list){
+  let n=0;
+  for(const x of list){
+    const j={title:String(x.title||'').trim(),company:String(x.company||'').trim(),location:String(x.location||''),url:safeUrl(x.url),posted:String(x.posted||''),source:String(x.source||''),matchedTitle:String(x.matchedTitle||''),skills:arr(x.skills),status:'To apply',added:today()};
+    if(!j.title||!j.company)continue;
+    if(!S.titles.some(t=>t.title===j.matchedTitle)){const g=S.titles.find(t=>j.title.toLowerCase().includes(t.title.toLowerCase())||t.title.toLowerCase().includes(j.title.toLowerCase()));if(g)j.matchedTitle=g.title}
+    if(S.jobs.some(o=>(j.url&&o.url===j.url)||(o.title===j.title&&o.company===j.company)))continue;
+    j.match=score(j);S.jobs.push(j);n++;
+  }
+  save();renderJobs();return n;
+}
+$('#go3').onclick=async()=>{
+  readForm();const m=$('#m3'),b=$('#go3'),ts=selTitles();
+  if(!ts.length){m.textContent='Rank titles and tick at least one in step 1.';return}
+  m.textContent='';busy(b,true,'Searching the web… up to 2 minutes');
+  try{
+    const r=await ask('Find roles',P.find(ts.map(t=>t.title),companies(),S.prefs),{webSearch:true});
+    const n=addJobs(r&&r.jobs||[]);
+    m.textContent=n?n+' new role'+(n>1?'s':'')+' added. Open each link to confirm it is still live.':'No new postings found. Try the search links below, or add roles yourself.';
+  }catch(e){if(e.message!=='cancelled')m.textContent=e.message}
+  busy(b,false,'Search the last 7 days');
+};
+$('#addF').onsubmit=e=>{e.preventDefault();const t=$('#aT').value.trim(),c=$('#aC').value.trim();const g=S.titles.find(x=>t.toLowerCase().includes(x.title.toLowerCase()))||S.titles.find(x=>x.title.toLowerCase().split(' ').some(w=>w.length>3&&t.toLowerCase().includes(w)));addJobs([{title:t,company:c,url:$('#aU').value.trim(),posted:'Added '+today(),source:'Added by you',matchedTitle:g?g.title:''}]);e.target.reset()};
+
+/* ---------- export ---------- */
+const COLS=['Job title','Company','Location','Posted','Source','Link','Match %','Matched title','Status','Tailored resume'];
+const rows=()=>S.jobs.map(j=>[j.title,j.company,j.location,j.posted,j.source,j.url,j.match,j.matchedTitle,j.status,(S.tailored[j.matchedTitle]||{}).resume||'']);
+const cell=(v,sep)=>{v=String(v??'');return new RegExp('["\\n\\r'+sep+']').test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const delim=sep=>[COLS,...rows()].map(r=>r.map(v=>cell(v,sep)).join(sep)).join('\n');
+async function dl(name,blob,msgEl){
+  if(!DL){msgEl.textContent='Downloads are not available here. Use Copy instead.';return}
+  try{await DL.save({filename:name,data:blob});msgEl.textContent='Saved '+name+'.'}catch(e){msgEl.textContent='Download was cancelled or blocked.'}
+}
+$('#csv').onclick=()=>{if(!S.jobs.length)return $('#m4').textContent='Add roles first.';dl('Shortlist-roles-'+today()+'.csv',new Blob([delim(',')],{type:'text/csv'}),$('#m4'))};
+$('#tsv').onclick=async()=>{if(!S.jobs.length)return $('#m4').textContent='Add roles first.';try{await navigator.clipboard.writeText(delim('\t'));$('#m4').textContent='Copied. Paste into cell A1 of a Google Sheet.'}catch(e){$('#m4').textContent='Copy was blocked by the browser.'}};
+$('#xlsx').onclick=async()=>{
+  const m=$('#m4');if(!S.jobs.length)return m.textContent='Add roles first.';
+  try{m.textContent='Building…';await loadScript(CDN+'xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.utils.book_new();
+    const ws=XLSX.utils.aoa_to_sheet([COLS,...rows()]);ws['!cols']=[{wch:34},{wch:20},{wch:18},{wch:14},{wch:14},{wch:40},{wch:8},{wch:30},{wch:13},{wch:60}];
+    rows().forEach((r,i)=>{if(r[5]){const c=ws[XLSX.utils.encode_cell({r:i+1,c:5})];c.l={Target:r[5]}}});
+    XLSX.utils.book_append_sheet(wb,ws,'Roles');
+    const t=XLSX.utils.aoa_to_sheet([['Rank','Title','Match %','ATS keywords','Gaps','Companies'],...S.titles.map((x,i)=>[i+1,x.title,x.match,x.keywords.join(', '),x.gaps.join(', '),x.companies.join(', ')])]);
+    XLSX.utils.book_append_sheet(wb,t,'Titles');
+    await dl('Shortlist-roles-'+today()+'.xlsx',new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),m);
+  }catch(e){m.textContent='Could not build the Excel file. Try CSV.'}
+};
+
+function renderAll(){renderTitles();fillSel();showTailored();renderLinks();renderJobs()}
+loadForm();renderAll();
+}
+</script>
+</body>
+</html>
